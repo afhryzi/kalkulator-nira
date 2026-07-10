@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Flow Nira Mentah</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .kalkulator {
+            background-color: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            box-shadow: 0px 8px 20px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+        h2 {
+            text-align: center;
+            font-size: 24px;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+        label {
+            font-size: 18px;
+            font-weight: bold;
+            color: #444;
+            margin-top: 15px;
+            display: block;
+        }
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 20px;
+        }
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 18px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        button:active {
+            background-color: #0056b3;
+        }
+        .hasil-box {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .hasil-box strong {
+            font-size: 16px;
+            color: #555;
+            display: block;
+            margin-top: 10px;
+        }
+        .info-bj {
+            font-size: 18px;
+            color: #555;
+            display: block;
+            margin-bottom: 15px;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        #hasil-akhir {
+            font-size: 40px;
+            font-weight: bold;
+            color: #007bff;
+            display: block;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+        #hasil-kuintal {
+            font-size: 32px;
+            font-weight: bold;
+            color: #28a745;
+            display: block;
+            margin-top: 5px;
+        }
+        .error {
+            color: #dc3545;
+            font-size: 16px;
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="kalkulator">
+        <h2>Kalkulator Flow<br>Nira Mentah</h2>
+        
+        <label for="brix">Angka Brix :</label>
+        <input type="number" id="brix" step="any">
+        
+        <label for="flow">Flow Nira Mentah :</label>
+        <input type="number" id="flow" step="any">
+
+        <label for="kuintal">Kuintal Giling Tebu :</label>
+        <input type="number" id="kuintal" step="any">
+        
+        <button onclick="hitung()">HITUNG</button>
+
+        <div id="pesan-error" class="error"></div>
+
+        <div class="hasil-box">
+            <strong>Berat Jenis (Otomatis dari tabel):</strong>
+            <span id="info-bj" class="info-bj">-</span>
+            
+            <strong>Hasil Akhir:</strong>
+            <span id="hasil-akhir">-</span>
+
+            <strong>% NM Tebu:</strong>
+            <span id="hasil-kuintal">-</span>
+        </div>
+    </div>
+
+    <script>
+        const dataBJ = {
+            1: 1.00026, 2: 1.00413, 3: 1.00804, 4: 1.01197, 5: 1.01592,
+            6: 1.01990, 7: 1.02390, 8: 1.02794, 9: 1.03199, 10: 1.03608,
+            11: 1.04019, 12: 1.04433, 13: 1.04851, 14: 1.05271, 15: 1.05694,
+            16: 1.06120, 17: 1.06549, 18: 1.06981, 19: 1.07417, 20: 1.07855,
+            21: 1.08297, 22: 1.08743, 23: 1.09191, 24: 1.09643, 25: 1.10098
+        };
+
+        function dapatkanBeratJenis(brix) {
+            if (Number.isInteger(brix)) {
+                return dataBJ[brix];
+            }
+            let brixBawah = Math.floor(brix);
+            let brixAtas = Math.ceil(brix);
+            let bjBawah = dataBJ[brixBawah];
+            let bjAtas = dataBJ[brixAtas];
+            let persentase = brix - brixBawah;
+            return bjBawah + ((bjAtas - bjBawah) * persentase);
+        }
+
+        function hitung() {
+            var brixInput = parseFloat(document.getElementById('brix').value);
+            var flow = parseFloat(document.getElementById('flow').value);
+            var kuintal = parseFloat(document.getElementById('kuintal').value);
+            var pesanError = document.getElementById('pesan-error');
+
+            pesanError.innerHTML = "";
+
+            if (isNaN(brixInput) || isNaN(flow) || isNaN(kuintal)) {
+                pesanError.innerHTML = "Isi semua kolom angka terlebih dahulu!";
+                return;
+            }
+
+            if (kuintal === 0) {
+                pesanError.innerHTML = "Nilai Kuintal Giling Tebu tidak boleh 0!";
+                return;
+            }
+            
+            // Memangkas angka brix menjadi hanya 1 angka di belakang koma (contoh: 11.87 jadi 11.8)
+            var brix = Math.trunc(brixInput * 10) / 10;
+            
+            // Memperbarui tampilan di kolom input biar kelihatan kalau angkanya dipotong
+            document.getElementById('brix').value = brix;
+
+            if (brix < 1 || brix > 24.9) {
+                pesanError.innerHTML = "Angka Brix harus antara 1 sampai 24.9 (sesuai tabel)!";
+                return;
+            }
+
+            var beratJenis = dapatkanBeratJenis(brix);
+            var hasil = beratJenis * flow * 10;
+            var hasilBulat = Math.round(hasil);
+            var hasilKuintal = (hasilBulat / kuintal) * 100; 
+
+            document.getElementById('info-bj').innerHTML = beratJenis.toFixed(5);
+            document.getElementById('hasil-akhir').innerHTML = hasilBulat.toLocaleString('id-ID');
+            document.getElementById('hasil-kuintal').innerHTML = hasilKuintal.toLocaleString('id-ID', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+        }
+    </script>
+</body>
+</html>
