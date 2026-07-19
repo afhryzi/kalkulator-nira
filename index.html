@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Flow Nira Mentah</title>
+    <title>Kalkulator Flow Nira Mentah & Imbibisi</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -33,7 +33,7 @@
             margin-bottom: 25px;
         }
         label {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
             color: #444;
             margin-top: 15px;
@@ -41,13 +41,13 @@
         }
         input {
             width: 100%;
-            padding: 15px;
-            margin-top: 8px;
-            margin-bottom: 20px;
+            padding: 12px;
+            margin-top: 6px;
+            margin-bottom: 15px;
             border: 2px solid #ccc;
             border-radius: 8px;
             box-sizing: border-box;
-            font-size: 20px;
+            font-size: 18px;
         }
         input:focus {
             border-color: #007bff;
@@ -55,13 +55,13 @@
         }
         button {
             width: 100%;
-            padding: 18px;
+            padding: 16px;
             background-color: #007bff;
             color: white;
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 22px;
+            font-size: 20px;
             font-weight: bold;
             margin-top: 10px;
         }
@@ -76,33 +76,38 @@
             text-align: center;
         }
         .hasil-box strong {
-            font-size: 16px;
+            font-size: 14px;
             color: #555;
             display: block;
-            margin-top: 10px;
+            margin-top: 12px;
         }
         .info-bj {
             font-size: 18px;
             color: #555;
             display: block;
-            margin-bottom: 15px;
-            margin-top: 5px;
+            margin-top: 3px;
             font-weight: bold;
         }
         #hasil-akhir {
-            font-size: 40px;
+            font-size: 36px;
             font-weight: bold;
             color: #007bff;
             display: block;
-            margin-top: 5px;
-            margin-bottom: 15px;
+            margin-top: 3px;
         }
         #hasil-kuintal {
-            font-size: 32px;
+            font-size: 28px;
             font-weight: bold;
             color: #28a745;
             display: block;
-            margin-top: 5px;
+            margin-top: 3px;
+        }
+        #hasil-imb-tebu {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fd7e14;
+            display: block;
+            margin-top: 3px;
         }
         .error {
             color: #dc3545;
@@ -116,13 +121,16 @@
 <body>
 
     <div class="kalkulator">
-        <h2>Kalkulator Flow<br>Nira Mentah</h2>
+        <h2>Kalkulator Flow<br>Nira Mentah & Imbibisi</h2>
         
         <label for="brix">Angka Brix :</label>
         <input type="number" id="brix" step="any">
         
         <label for="flow">Flow Nira Mentah :</label>
         <input type="number" id="flow" step="any">
+
+        <label for="flow-imbibisi">Flow Imbibisi :</label>
+        <input type="number" id="flow-imbibisi" step="any">
 
         <label for="kuintal">Kuintal Giling Tebu :</label>
         <input type="number" id="kuintal" step="any">
@@ -138,8 +146,11 @@
             <strong>Hasil Akhir:</strong>
             <span id="hasil-akhir">-</span>
 
-            <strong>% NM Tebu:</strong>
+            <strong>NM% TEBU:</strong>
             <span id="hasil-kuintal">-</span>
+
+            <strong>IMB% TEBU:</strong>
+            <span id="hasil-imb-tebu">-</span>
         </div>
     </div>
 
@@ -156,24 +167,33 @@
             if (Number.isInteger(brix)) {
                 return dataBJ[brix];
             }
-            let brixBawah = Math.floor(brix);
-            let brixAtas = Math.ceil(brix);
-            let bjBawah = dataBJ[brixBawah];
-            let bjAtas = dataBJ[brixAtas];
-            let persentase = brix - brixBawah;
+            const brixBawah = Math.floor(brix);
+            const brixAtas = Math.ceil(brix);
+            const bjBawah = dataBJ[brixBawah];
+            const bjAtas = dataBJ[brixAtas];
+            const persentase = brix - brixBawah;
             return bjBawah + ((bjAtas - bjBawah) * persentase);
         }
 
         function hitung() {
-            var brixInput = parseFloat(document.getElementById('brix').value);
-            var flow = parseFloat(document.getElementById('flow').value);
-            var kuintal = parseFloat(document.getElementById('kuintal').value);
-            var pesanError = document.getElementById('pesan-error');
+            const brixInput = parseFloat(document.getElementById('brix').value);
+            const flow = parseFloat(document.getElementById('flow').value);
+            const flowImbibisi = parseFloat(document.getElementById('flow-imbibisi').value);
+            const kuintal = parseFloat(document.getElementById('kuintal').value);
+            const pesanError = document.getElementById('pesan-error');
 
             pesanError.innerHTML = "";
 
-            if (isNaN(brixInput) || isNaN(flow) || isNaN(kuintal)) {
+            if (isNaN(brixInput) || isNaN(flow) || isNaN(flowImbibisi) || isNaN(kuintal)) {
                 pesanError.innerHTML = "Isi semua kolom angka terlebih dahulu!";
+                return;
+            }
+
+            const brix = Math.trunc(parseFloat(brixInput.toFixed(2)) * 10) / 10;
+            document.getElementById('brix').value = brix;
+
+            if (brix < 1 || brix > 25) {
+                pesanError.innerHTML = "Angka Brix harus antara 1 sampai 25 (sesuai tabel)!";
                 return;
             }
 
@@ -182,25 +202,18 @@
                 return;
             }
             
-            // Memangkas angka brix menjadi hanya 1 angka di belakang koma (contoh: 11.87 jadi 11.8)
-            var brix = Math.trunc(brixInput * 10) / 10;
+            const beratJenis = dapatkanBeratJenis(brix);
+            const hasil = beratJenis * flow * 10;
+            const hasilBulat = Math.round(hasil);
+            const hasilKuintal = (hasilBulat / kuintal) * 100; 
             
-            // Memperbarui tampilan di kolom input biar kelihatan kalau angkanya dipotong
-            document.getElementById('brix').value = brix;
-
-            if (brix < 1 || brix > 24.9) {
-                pesanError.innerHTML = "Angka Brix harus antara 1 sampai 24.9 (sesuai tabel)!";
-                return;
-            }
-
-            var beratJenis = dapatkanBeratJenis(brix);
-            var hasil = beratJenis * flow * 10;
-            var hasilBulat = Math.round(hasil);
-            var hasilKuintal = (hasilBulat / kuintal) * 100; 
+            // Rumus baru: dikalikan 10 sesuai permintaan
+            const imbTebu = (flowImbibisi / kuintal) * 100 * 10;
 
             document.getElementById('info-bj').innerHTML = beratJenis.toFixed(5);
             document.getElementById('hasil-akhir').innerHTML = hasilBulat.toLocaleString('id-ID');
             document.getElementById('hasil-kuintal').innerHTML = hasilKuintal.toLocaleString('id-ID', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+            document.getElementById('hasil-imb-tebu').innerHTML = imbTebu.toLocaleString('id-ID', {minimumFractionDigits: 1, maximumFractionDigits: 1});
         }
     </script>
 </body>
